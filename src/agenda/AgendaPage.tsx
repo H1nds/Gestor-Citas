@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useAccess } from '@/access/access';
-import { EmptyState, ListSkeleton, LoadError, MoreButton } from '@/components/ListState';
+import { EmptyState, ListSkeleton, LoadError, MoreButton, ShowAllButton } from '@/components/ListState';
 import Moon from '@/components/Moon';
 import Screen from '@/components/Screen';
 import SearchInput from '@/components/SearchInput';
@@ -77,6 +77,7 @@ export default function AgendaPage() {
         setPeriod(key);
         setShown(PAGE);
     };
+    const showAll = period !== 'all' && <ShowAllButton label="Ver todas las citas" hidden={items.length} onClick={() => choosePeriod('all')} />;
 
     return (
         <Screen
@@ -97,8 +98,8 @@ export default function AgendaPage() {
                         {status === 'error' && <LoadError onRetry={sales.retry} />}
                         {status === 'ready' && visible.length === 0 && (
                             search
-                                ? <EmptyState title="Sin resultados" body={`Ninguna cita de este periodo coincide con “${search}”.`} />
-                                : <EmptyState title={EMPTY[period]} body="Usa “Nueva cita” para registrar una." />
+                                ? <EmptyState title="Sin resultados" body={`Ninguna cita de este periodo coincide con “${search}”.`} action={showAll} />
+                                : <EmptyState title={EMPTY[period]} body="Usa “Nueva cita” para registrar una." action={showAll} />
                         )}
                         {visible.length > 0 && (
                             <div className="arrive space-y-6">

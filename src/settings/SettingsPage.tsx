@@ -27,6 +27,7 @@ export default function SettingsPage() {
     return (
         <Screen title="Ajustes" subtitle={<span className="break-all">{email}</span>}>
             <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+                {!isAdmin && <Panel title="Cuenta del equipo"><p className="text-ink-soft">El calendario, el equipo y los permisos los maneja la administradora desde su cuenta.</p></Panel>}
                 {isAdmin && (
                     <>
                         <Panel title="Google Calendar"><CalendarLink /></Panel>

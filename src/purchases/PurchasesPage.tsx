@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useAccess } from '@/access/access';
 import Details from '@/components/Details';
-import { EmptyState, ListSkeleton, LoadError, MoreButton } from '@/components/ListState';
+import { EmptyState, ListSkeleton, LoadError, MoreButton, ShowAllButton } from '@/components/ListState';
 import RecordActions from '@/components/RecordActions';
 import Screen from '@/components/Screen';
 import SearchInput from '@/components/SearchInput';
@@ -48,6 +48,7 @@ export default function PurchasesPage() {
     }, [items, period, category, search]);
     const spent = visible.reduce((sum, p) => sum + p.totalPrice, 0);
     const filtered = category !== ALL || search.trim() !== '';
+    const showAll = period !== 'all' && <ShowAllButton label="Ver todas las compras" hidden={items.length} onClick={() => setPeriod('all')} />;
 
     return (
         <Screen
@@ -71,8 +72,8 @@ export default function PurchasesPage() {
                 {status === 'error' && <LoadError onRetry={purchases.retry} />}
                 {status === 'ready' && visible.length === 0 && (
                     filtered
-                        ? <EmptyState title="Sin resultados" body="Ninguna compra coincide. Prueba con otro periodo o categoría." />
-                        : <EmptyState title={`No hay compras ${SPENT_IN[period]}`} body="Usa “Nueva compra” para registrar un gasto." />
+                        ? <EmptyState title="Sin resultados" body="Ninguna compra coincide. Prueba con otro periodo o categoría." action={showAll} />
+                        : <EmptyState title={`No hay compras ${SPENT_IN[period]}`} body="Usa “Nueva compra” para registrar un gasto." action={showAll} />
                 )}
                 {visible.length > 0 && (
                     <ul className="rows arrive">

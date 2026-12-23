@@ -37,6 +37,12 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
     );
 }
 
+/** Un periodo vacío no significa que no haya datos: ofrece salir del filtro. */
+export function ShowAllButton({ label, hidden, onClick }: { label: string; hidden: number; onClick: () => void }) {
+    if (hidden === 0) return null;
+    return <button type="button" onClick={onClick} className="btn btn-primary">{label} ({hidden})</button>;
+}
+
 export function MoreButton({ remaining, onClick }: { remaining: number; onClick: () => void }) {
     if (remaining <= 0) return null;
     return (

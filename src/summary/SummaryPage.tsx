@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { EmptyState, ListSkeleton, LoadError } from '@/components/ListState';
+import { EmptyState, ListSkeleton, LoadError, ShowAllButton } from '@/components/ListState';
 import Screen from '@/components/Screen';
 import Segmented from '@/components/Segmented';
 import { sales } from '@/data/stores';
@@ -42,7 +42,7 @@ export default function SummaryPage() {
             <div className="mt-5">
                 {status === 'loading' && <ListSkeleton />}
                 {status === 'error' && <LoadError onRetry={sales.retry} />}
-                {status === 'ready' && list.length === 0 && <EmptyState title="Sin citas en este periodo" body="Elige otro periodo para ver sus totales." />}
+                {status === 'ready' && list.length === 0 && <EmptyState title="Sin citas en este periodo" body="Elige otro periodo para ver sus totales." action={period !== 'all' && <ShowAllButton label="Ver todo" hidden={items.length} onClick={() => setPeriod('all')} />} />}
                 {list.length > 0 && <Charts key={period} period={period} list={list} />}
             </div>
         </Screen>

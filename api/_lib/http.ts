@@ -48,6 +48,7 @@ export function staffEndpoint(handlers: Partial<Record<'GET' | 'POST' | 'DELETE'
             await handler(req, res, await requireStaff(req));
         } catch (err) {
             if (err instanceof HttpError) {
+                if (err.status >= 500) console.error(req.method, req.url?.split('?')[0], err.message);
                 res.status(err.status).json({ code: err.code, error: err.message });
                 return;
             }

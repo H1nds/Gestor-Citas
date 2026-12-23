@@ -1,12 +1,7 @@
 import { OAuth2Client } from 'google-auth-library';
+import { env } from './env.js';
 
 export const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
-
-function env(name: string): string {
-    const value = process.env[name];
-    if (!value) throw new Error(`Falta la variable ${name}`);
-    return value;
-}
 
 export const oauthClient = () => new OAuth2Client({
     clientId: env('GOOGLE_CLIENT_ID'),

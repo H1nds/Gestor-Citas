@@ -53,3 +53,5 @@ src/lib/        fechas, formato, avisos y llamadas a la API
 La hora de las citas se guarda como hora local de Perú (`YYYY-MM-DDTHH:mm`), sin zona.
 
 `vercel.json` define las cabeceras de seguridad. Si se agrega un servicio externo, hay que permitir su dominio en `Content-Security-Policy`. Esa política bloquea los scripts en línea que usa Vite en desarrollo: si `npm run dev:vercel` muestra la página en blanco, es por eso.
+
+`overrides` fija `jwks-rsa` en la versión 3: la 4 trae una dependencia que solo existe como módulo ES y tumba las funciones de `api/` donde Node no permite cargarla con `require`.

@@ -1,23 +1,15 @@
-// api/calendar/disconnect.ts
-import { deleteTokenForUid } from '../lib/tokenStore.js'; // <- Nota el .js
+import { oauthClient } from '../_lib/google.js';
+import { staffEndpoint } from '../_lib/http.js';
+import { deleteRefreshToken, getRefreshToken } from '../_lib/tokenStore.js';
 
-export default async function handler(req: any, res: any) {
-    if (req.method !== 'POST') {
-        return res.status(405).send('Method not allowed');
-    }
-
-    try {
-        const uid = req.body?.uid;
-        if (!uid) {
-            return res.status(400).json({ error: "Missing uid" });
+export default staffEndpoint({
+    async POST(_req, res, { uid }) {
+        const token = await getRefreshToken(uid);
+        if (token) {
+            // Si Google ya lo había anulado, igual hay que olvidarlo aquí.
+            await oauthClient().revokeToken(token).catch(() => console.warn('El permiso ya no era válido en Google'));
+            await deleteRefreshToken(uid);
         }
-
-        await deleteTokenForUid(uid);
-
-        return res.status(200).json({ ok: true, message: 'Token deleted' });
-
-    } catch (e: any) {
-        console.error("Error en /api/calendar/disconnect:", e);
-        return res.status(500).json({ ok: false, error: "Internal server error" });
-    }
-}
+        res.status(200).json({ connected: false });
+    },
+});

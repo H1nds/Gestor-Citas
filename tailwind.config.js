@@ -1,37 +1,26 @@
 /** @type {import('tailwindcss').Config} */
-module.exports = {
-    content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+export default {
+    content: ['./index.html', './src/**/*.{ts,tsx}'],
+    future: { hoverOnlyWhenSupported: true },
     theme: {
         extend: {
             fontFamily: {
-                serif: ['"Courier New"', 'Courier', 'monospace'],
+                display: ['Marcellus', 'Georgia', 'serif'],
+                sans: ['"DM Sans Variable"', 'system-ui', 'sans-serif'],
             },
+            // Tomados del logo: tinta #221E45 y oro #C7AF7F.
             colors: {
-                babyblue: {
-                    50: '#f0f9ff',
-                    100: '#e0f2fe',
-                    200: '#bae6fd',
-                    300: '#7dd3fc',
-                    400: '#38bdf8',
-                    500: '#0ea5e9',
-                    600: '#0284c7',
-                    700: '#0369a1',
-                    800: '#075985',
-                    900: '#0c4a6e',
-                },
-                gold: {
-                    50: '#fdfbf0',
-                    100: '#faf3d7',
-                    200: '#f5e4a8',
-                    300: '#eed070',
-                    400: '#e6ba3f',
-                    500: '#d99c1b',
-                    600: '#be7812',
-                    700: '#9b5613',
-                    800: '#804417',
-                    900: '#6a3818',
-                }
-            }
+                night: { 700: '#322C5E', 800: '#221E45', 900: '#1B1839', 950: '#14112E' },
+                gold: { 100: '#F4EDDD', 300: '#DCC89C', 400: '#C7AF7F', 700: '#745B2B' },
+                mist: { DEFAULT: '#F5F4FA', 200: '#ECEAF5', 300: '#DFDCEC' },
+                ink: { DEFAULT: '#221E45', soft: '#5D5878' },
+                danger: { DEFAULT: '#A8324A', soft: '#FBEDF0' },
+                ok: { DEFAULT: '#2B6B50', soft: '#E8F3EE' },
+            },
+            transitionTimingFunction: {
+                out: 'cubic-bezier(0.23, 1, 0.32, 1)',
+                drawer: 'cubic-bezier(0.32, 0.72, 0, 1)',
+            },
         },
     },
     plugins: [],

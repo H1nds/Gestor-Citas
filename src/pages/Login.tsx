@@ -1,139 +1,78 @@
-// src/components/Login.tsx
-import { useState } from "react";
-import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { useState, type FormEvent } from 'react';
+import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
+import { PiEye, PiEyeSlash, PiGoogleLogoBold } from 'react-icons/pi';
+import Field from '@/components/Field';
+import Sky from '@/components/Sky';
 import { auth } from '@/config/firebase';
-import { FaGoogle, FaFingerprint, FaEye, FaEyeSlash } from "react-icons/fa"; // <--- Importamos los ojos
-import { Toast } from '@/utils/swal';
+
+const ERRORS: Record<string, string> = {
+    'auth/invalid-credential': 'El correo o la contraseña no coinciden.',
+    'auth/user-not-found': 'El correo o la contraseña no coinciden.',
+    'auth/wrong-password': 'El correo o la contraseña no coinciden.',
+    'auth/invalid-email': 'Ese correo no está bien escrito.',
+    'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos y vuelve a probar.',
+    'auth/network-request-failed': 'No hay conexión a internet.',
+    'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y vuelve a probar.',
+};
+const DISMISSED = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
 
 export default function Login() {
-    const [email, setEmail] = useState("");
-    const [pass, setPass] = useState("");
-    const [showPassword, setShowPassword] = useState(false); // <--- Nuevo estado para el ojo
-    const [loading, setLoading] = useState(false);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [visible, setVisible] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
 
-    const handleLogin = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
+    const enter = async (signIn: () => Promise<unknown>) => {
+        setBusy(true);
+        setError('');
         try {
-            await signInWithEmailAndPassword(auth, email, pass);
-            Toast.fire({ icon: 'success', title: '¡Bienvenido de nuevo!' });
-        } catch (err: any) {
-            console.error("Login error:", err);
-            let msg = "Error al iniciar sesión.";
-            if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') msg = "Credenciales incorrectas.";
-            Toast.fire({ icon: 'error', title: msg });
+            await signIn();
+        } catch (err) {
+            const code = (err as { code?: string }).code ?? '';
+            if (!DISMISSED.includes(code)) setError(ERRORS[code] ?? 'No se pudo entrar. Inténtalo de nuevo.');
         } finally {
-            setLoading(false);
+            setBusy(false);
         }
     };
 
-    const handleGoogle = async () => {
-        const provider = new GoogleAuthProvider();
-        try {
-            await signInWithPopup(auth, provider);
-        } catch (err: any) {
-            console.error("Google login error:", err);
-            Toast.fire({ icon: 'error', title: 'Error de Google', text: err.message });
-        }
+    const onSubmit = (e: FormEvent) => {
+        e.preventDefault();
+        void enter(() => signInWithEmailAndPassword(auth, email.trim(), password));
     };
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-brand-mesh p-4 py-8">
+        <Sky className="flex min-h-dvh flex-col lg:flex-row">
+            <div className="flex flex-1 flex-col items-center justify-center px-6 pb-8 pt-[calc(2.5rem+env(safe-area-inset-top,0px))] text-center">
+                <img src="/luna-dark.webp" alt="" width={560} height={468} className="moonrise w-44 lg:w-80" />
+                <h1 className="mt-5 text-3xl lg:mt-8 lg:text-5xl">Luna Beauty Studio</h1>
+            </div>
 
-            <div className="glass-panel rounded-[2.5rem] p-8 md:p-12 w-full max-w-md shadow-2xl border border-white/60 relative overflow-hidden z-10">
-
-                {/* Decoración de fondo */}
-                <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-gold-400 via-gold-500 to-gold-600"></div>
-                <div className="absolute -top-24 -right-24 w-48 h-48 bg-babyblue-400/20 rounded-full blur-3xl"></div>
-                <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-babyblue-400/20 rounded-full blur-3xl"></div>
-
-                <div className="text-center mb-10 relative">
-                    <div className="w-28 h-28 mx-auto mb-6 flex items-center justify-center">
-                        <img src="/logo.svg" alt="Logo del Salón" className="w-full h-full object-contain drop-shadow-2xl" />
-                    </div>
-                    <h2 className="text-3xl font-bold text-gray-800 font-serif mb-2">Bienvenido</h2>
-                    <p className="text-gray-500 text-sm">Inicia sesión para gestionar tu salón</p>
-                </div>
-
-                <div className="space-y-8 relative z-10">
-
-                    <button
-                        onClick={handleGoogle}
-                        type="button"
-                        className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-100 p-4 rounded-xl text-gray-700 font-bold hover:bg-gray-50 hover:border-babyblue-200 hover:shadow-md transition-all group"
-                    >
-                        <FaGoogle className="text-red-500 text-xl group-hover:scale-110 transition-transform" />
-                        <span>Continuar con Google</span>
+            <main className="rounded-t-3xl bg-white px-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-7 text-ink lg:flex lg:w-[30rem] lg:flex-col lg:justify-center lg:rounded-none lg:px-14">
+                <div className="mx-auto w-full max-w-sm">
+                    <button type="button" disabled={busy} onClick={() => enter(() => signInWithPopup(auth, new GoogleAuthProvider()))} className="btn btn-primary w-full">
+                        <PiGoogleLogoBold className="text-xl" /> Entrar con Google
                     </button>
 
-                    <div className="relative flex items-center py-2">
-                        <div className="flex-grow border-t border-gray-200"></div>
-                        <span className="flex-shrink mx-4 text-gray-400 text-xs uppercase tracking-widest">O usa tu correo</span>
-                        <div className="flex-grow border-t border-gray-200"></div>
-                    </div>
+                    <p className="my-5 text-center text-sm text-ink-soft">o con tu correo</p>
 
-                    <form onSubmit={handleLogin} className="space-y-5">
-                        <div>
-                            <label className="text-sm font-bold text-gray-500 uppercase tracking-wide mb-1 block ml-1">Correo Electrónico</label>
-                            <input
-                                type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="w-full p-4 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-babyblue-300 outline-none transition-all font-medium"
-                                placeholder="ejemplo@correo.com"
-                                required
-                            />
+                    <form onSubmit={onSubmit} className="space-y-4">
+                        <Field label="Correo">
+                            <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className="control" />
+                        </Field>
+                        <div className="relative">
+                            <Field label="Contraseña">
+                                <input type={visible ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="control pr-12" />
+                            </Field>
+                            <button type="button" aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick={() => setVisible(!visible)} className="icon-btn absolute bottom-0.5 right-0.5 text-ink-soft">
+                                {visible ? <PiEyeSlash /> : <PiEye />}
+                            </button>
                         </div>
-
-                        <div>
-                            <label className="text-sm font-bold text-gray-500 uppercase tracking-wide mb-1 block ml-1">Contraseña</label>
-                            <div className="relative">
-                                <input
-                                    // AQUÍ LA MAGIA: Cambia el tipo según el estado
-                                    type={showPassword ? "text" : "password"}
-                                    value={pass}
-                                    onChange={(e) => setPass(e.target.value)}
-                                    className="w-full p-4 pr-12 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-babyblue-300 outline-none transition-all font-medium"
-                                    placeholder="••••••••"
-                                    required
-                                />
-                                {/* Botón del Ojo Flotante */}
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-babyblue-500 transition-colors focus:outline-none"
-                                    tabIndex={-1} // Para que no moleste al tabular
-                                >
-                                    {showPassword ? (
-                                        <FaEye size={20} title="Ocultar contraseña" />
-                                    ) : (
-                                        <FaEyeSlash size={20} title="Mostrar contraseña" />
-                                    )}
-                                </button>
-                            </div>
-                        </div>
-
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full p-4 rounded-xl font-bold text-white bg-gradient-to-r from-gray-800 to-gray-900 hover:from-black hover:to-gray-800 shadow-lg transform hover:-translate-y-1 transition-all flex items-center justify-center gap-3 text-lg"
-                        >
-                            {loading ? (
-                                <div className="animate-spin w-6 h-6 border-2 border-white border-t-transparent rounded-full" />
-                            ) : (
-                                <>
-                                    <FaFingerprint className="text-babyblue-300" />
-                                    Acceder
-                                </>
-                            )}
-                        </button>
+                        {error && <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 font-medium text-danger">{error}</p>}
+                        <button type="submit" disabled={busy} className="btn btn-quiet w-full">{busy ? 'Entrando…' : 'Entrar con correo'}</button>
                     </form>
                 </div>
-            </div>
-
-            <div className="text-center text-gray-500 text-sm font-medium mt-4 z-10">
-                © {new Date().getFullYear()} Sistema de Gestión.
-            </div>
-        </div>
+            </main>
+        </Sky>
     );
 }

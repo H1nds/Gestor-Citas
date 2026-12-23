@@ -1,40 +1,55 @@
+export type SaleClient = {
+    id: string;
+    dni: string;
+    nombres: string;
+    apellidos?: string;
+};
+
 export type Sale = {
     id: string;
-    dateService: string; // YYYY-MM-DD
-    nailer: string;
+    /** Hora local del salón, sin zona: "2026-07-22T15:00" */
+    dateService: string;
     serviceType: string;
     description?: string;
     quantity: number;
     unitPrice: number;
     paymentMethod: string;
-    percentNailer: number; // 0-100
     city: string;
     createdAt: string;
-    advance: number; // Adelanto
-    balance: number; // Saldo Pendiente
+    advance?: number;
+    balance?: number;
+    client?: SaleClient;
+    /** Campos de versiones anteriores que se conservan en la base de datos. */
+    nailer?: string;
+    percentNailer?: number;
 };
 
 export type Client = {
     id: string;
     dni: string;
-    phone: string;
+    phone?: string;
     nombres: string;
     apellidos: string;
     createdAt: string;
 };
 
-export type NavKey = "ventas" | "clientes" | "compras";
-
 export type Purchase = {
     id: string;
-    date: string;          // Fecha de compra
-    productName: string;   // Nombre del producto/servicio
-    category: string;      // Insumos, Mobiliario, Servicios, etc.
-    supplier: string;      // Proveedor (ej: "Distribuidora Lima", "Enel")
+    /** YYYY-MM-DD */
+    date: string;
+    productName: string;
+    category: string;
+    supplier?: string;
     quantity: number;
     unitPrice: number;
     totalPrice: number;
     notes?: string;
     createdAt: string;
 };
-export type ServiceDef = { name: string; priceBase: number; category?: string; };
+
+export type Service = {
+    id: string;
+    name: string;
+    priceBase: number;
+    category?: string;
+};

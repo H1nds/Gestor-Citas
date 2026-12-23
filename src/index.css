@@ -1,8 +1,413 @@
+@import '@fontsource-variable/dm-sans/index.css';
+@import '@fontsource/marcellus/latin.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Estilos extra opcionales */
-html, body, #root {
-    height: 100%;
+:root {
+    color-scheme: light;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --tabbar: calc(4rem + env(safe-area-inset-bottom, 0px));
+    accent-color: #221e45;
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+        overscroll-behavior: none;
+        scrollbar-color: #c9c5dc transparent;
+    }
+
+    html:has(dialog[open]) {
+        overflow: hidden;
+    }
+
+    body {
+        @apply bg-mist font-sans text-ink antialiased;
+        font-variant-numeric: tabular-nums;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-display font-normal;
+        text-wrap: balance;
+    }
+
+    ::selection {
+        background: #dcc89c;
+        color: #221e45;
+    }
+
+    :focus-visible {
+        outline: 2px solid #221e45;
+        outline-offset: 2px;
+    }
+
+    .on-night :focus-visible {
+        outline-color: #dcc89c;
+    }
+
+    button,
+    a {
+        touch-action: manipulation;
+    }
+
+    button {
+        -webkit-user-select: none;
+        user-select: none;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-semibold;
+        transition: transform 140ms var(--ease-out), background-color 160ms ease, opacity 160ms ease;
+    }
+
+    .btn:active:not(:disabled) {
+        transform: scale(0.97);
+    }
+
+    .btn:disabled {
+        @apply opacity-60;
+    }
+
+    .btn-primary {
+        @apply bg-night-800 text-white hover:bg-night-700;
+    }
+
+    .btn-gold {
+        @apply bg-gold-400 text-ink hover:bg-gold-300;
+    }
+
+    .btn-quiet {
+        @apply bg-mist-200 text-ink hover:bg-mist-300;
+    }
+
+    .btn-danger {
+        @apply bg-danger-soft text-danger hover:bg-[#f6dde2];
+    }
+
+    .icon-btn {
+        @apply inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-xl;
+        transition: transform 140ms var(--ease-out), background-color 160ms ease;
+    }
+
+    .icon-btn:active {
+        transform: scale(0.94);
+    }
+
+    /* 16px como mínimo: por debajo, iOS amplía la página al enfocar el campo. */
+    .control {
+        @apply block min-h-12 w-full min-w-0 rounded-xl border border-mist-300 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-ink-soft;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .control:focus {
+        @apply border-night-800 outline-none;
+        box-shadow: 0 0 0 3px rgb(34 30 69 / 0.12);
+    }
+
+    .control[aria-invalid='true'] {
+        @apply border-danger;
+    }
+
+    select.control {
+        appearance: none;
+        padding-right: 2.5rem;
+        background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='none' stroke='%235D5878' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M208 96l-80 80-80-80'/%3E%3C/svg%3E") no-repeat right 0.875rem center / 1rem;
+    }
+
+    .row {
+        @apply flex w-full items-center gap-3.5 px-4 py-3 text-left hover:bg-mist;
+        transition: background-color 160ms ease;
+    }
+
+    button.row:active {
+        @apply bg-mist-200;
+    }
+
+    .rows {
+        @apply divide-y divide-mist-200 overflow-hidden rounded-2xl bg-white;
+    }
+}
+
+/* Cielo: tres capas de estrellas y dos resplandores. Solo transform y opacity. */
+.sky {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(170deg, #14112e 0%, #221e45 62%, #3a3265 100%);
+    color: #fff;
+}
+
+.sky-layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.sky-stars {
+    inset: -20% 0 0 -20%;
+    background-repeat: repeat;
+    animation: sky-drift 140s linear infinite alternate, sky-breathe 7s ease-in-out infinite alternate;
+}
+
+.sky-stars:nth-child(1) {
+    background-size: 190px 170px;
+    background-image: radial-gradient(1px 1px at 22px 38px, #fff, transparent), radial-gradient(1px 1px at 96px 122px, #e9e4f8, transparent), radial-gradient(1px 1px at 158px 64px, #dcc89c, transparent);
+}
+
+.sky-stars:nth-child(2) {
+    background-size: 270px 230px;
+    background-image: radial-gradient(1.5px 1.5px at 60px 180px, #fff, transparent), radial-gradient(1.5px 1.5px at 214px 52px, #f1e6cb, transparent), radial-gradient(1px 1px at 132px 98px, #fff, transparent);
+    animation-duration: 100s, 11s;
+    animation-delay: -30s, -4s;
+}
+
+.sky-glow {
+    inset: auto -30% -70% 10%;
+    height: 130%;
+    background: radial-gradient(closest-side, rgb(199 175 127 / 0.26), transparent);
+    animation: sky-glow 26s ease-in-out infinite alternate;
+}
+
+.sky-spark {
+    inset: auto;
+    fill: #dcc89c;
+    animation: sky-spark 6s ease-in-out infinite alternate;
+}
+
+@keyframes sky-drift {
+    to {
+        transform: translate3d(7%, 5%, 0);
+    }
+}
+
+@keyframes sky-breathe {
+    from {
+        opacity: 0.45;
+    }
+    to {
+        opacity: 0.95;
+    }
+}
+
+@keyframes sky-glow {
+    to {
+        transform: translate3d(-22%, -9%, 0) scale(1.12);
+    }
+}
+
+@keyframes sky-spark {
+    from {
+        opacity: 0.25;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.moonrise {
+    animation: moonrise 900ms var(--ease-out) backwards;
+}
+
+@keyframes moonrise {
+    from {
+        opacity: 0;
+        transform: translateY(36px);
+    }
+}
+
+/* Entrada de listas: solo los primeros grupos, con retardos decrecientes. */
+.arrive > * {
+    animation: arrive 320ms var(--ease-out) backwards;
+}
+
+.arrive > :nth-child(2) {
+    animation-delay: 60ms;
+}
+
+.arrive > :nth-child(3) {
+    animation-delay: 100ms;
+}
+
+.arrive > :nth-child(n + 4) {
+    animation-delay: 125ms;
+}
+
+@keyframes arrive {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+.grow-x {
+    transform-origin: left;
+    animation: grow-x 500ms var(--ease-out) backwards;
+}
+
+.grow-y {
+    transform-origin: bottom;
+    animation: grow-y 500ms var(--ease-out) backwards;
+}
+
+@keyframes grow-x {
+    from {
+        transform: scaleX(0.4);
+        opacity: 0;
+    }
+}
+
+@keyframes grow-y {
+    from {
+        transform: scaleY(0.4);
+        opacity: 0;
+    }
+}
+
+.skeleton {
+    @apply rounded-lg bg-mist-200;
+    animation: skeleton 900ms ease-in-out infinite alternate;
+}
+
+@keyframes skeleton {
+    to {
+        opacity: 0.45;
+    }
+}
+
+/* Hojas: suben desde abajo en el celular y aparecen centradas en escritorio. */
+.sheet {
+    @apply m-0 mx-auto mt-auto flex max-h-[92dvh] w-full max-w-none flex-col overflow-hidden rounded-t-3xl bg-white p-0 text-ink;
+    transform: translateY(100%);
+    transition: transform 340ms var(--ease-drawer), overlay 340ms allow-discrete, display 340ms allow-discrete;
+}
+
+.sheet:not([open]) {
+    display: none;
+}
+
+.sheet[open] {
+    transform: none;
+    transition-duration: 440ms;
+}
+
+.sheet::backdrop {
+    background: rgb(20 17 46 / 0.55);
+    opacity: 0;
+    transition: opacity 300ms ease, overlay 340ms allow-discrete, display 340ms allow-discrete;
+}
+
+.sheet[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    .sheet[open] {
+        transform: translateY(100%);
+    }
+
+    .sheet[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+.sheet-body {
+    @apply min-h-0 flex-1 overflow-y-auto px-5 pb-6;
+    overscroll-behavior: contain;
+}
+
+.sheet-foot {
+    @apply flex gap-3 border-t border-mist-200 px-5 pt-3;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+    .sheet {
+        @apply m-auto max-h-[88dvh] w-[min(36rem,92vw)] rounded-3xl;
+        opacity: 0;
+        transform: scale(0.96);
+        transition: transform 180ms var(--ease-out), opacity 180ms ease, overlay 180ms allow-discrete, display 180ms allow-discrete;
+    }
+
+    .sheet[open] {
+        opacity: 1;
+        transition-duration: 240ms;
+    }
+
+    @starting-style {
+        .sheet[open] {
+            opacity: 0;
+            transform: scale(0.96);
+        }
+    }
+}
+
+.toasts {
+    @apply fixed inset-x-0 bottom-auto m-0 mx-auto w-[min(26rem,calc(100vw-2rem))] border-0 bg-transparent p-0;
+    top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    overflow: visible;
+}
+
+.toast {
+    @apply mb-2 flex items-start gap-3 rounded-2xl bg-night-900 px-4 py-3 text-white;
+    box-shadow: 0 10px 30px -8px rgb(20 17 46 / 0.5);
+    transition: transform 400ms ease, opacity 400ms ease;
+}
+
+.toast[data-leaving] {
+    opacity: 0;
+    transform: translateY(-60%);
+    transition-duration: 220ms;
+}
+
+@starting-style {
+    .toast {
+        opacity: 0;
+        transform: translateY(-100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sky-layer,
+    .moonrise,
+    .arrive > *,
+    .grow-x,
+    .grow-y {
+        animation: none;
+    }
+
+    .sheet,
+    .toast,
+    .btn,
+    .icon-btn {
+        transition-property: opacity, background-color, overlay, display;
+    }
+
+    .sheet,
+    .toast[data-leaving] {
+        opacity: 0;
+        transform: none;
+    }
+
+    .sheet[open] {
+        opacity: 1;
+    }
+
+    @starting-style {
+        .sheet[open],
+        .toast {
+            opacity: 0;
+            transform: none;
+        }
+    }
 }

@@ -1,0 +1,96 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // El correo debe estar verificado: si no, cualquiera podría registrarse con el de otra persona.
+    function email() {
+      return request.auth != null && request.auth.token.email_verified == true
+        ? request.auth.token.email.lower() : '';
+    }
+
+    // Debe coincidir con src/config/adminConfig.ts y api/_lib/staff.ts
+    function isAdmin() {
+      return email() == 'lunaspamoq@gmail.com';
+    }
+
+    function isStaff() {
+      return isAdmin()
+        || (email() != '' && exists(/databases/$(database)/documents/empleados/$(email())));
+    }
+
+    function permission(key, byDefault) {
+      let path = /databases/$(database)/documents/configuracion/global;
+      return exists(path) ? get(path).data.get(key, byDefault) == true : byDefault;
+    }
+
+    function can(key, byDefault) {
+      return isAdmin() || (isStaff() && permission(key, byDefault));
+    }
+
+    function shortText(value, max) {
+      return value is string && value.size() <= max;
+    }
+
+    function validSale(d) {
+      return shortText(d.dateService, 40) && shortText(d.serviceType, 200)
+        && shortText(d.get('description', ''), 2000)
+        && d.quantity is number && d.quantity > 0
+        && d.unitPrice is number && d.unitPrice >= 0
+        && d.get('advance', 0) is number && d.get('advance', 0) >= 0;
+    }
+
+    function validClient(d) {
+      return d.dni is string && d.dni.matches('[0-9]{8}')
+        && shortText(d.nombres, 120) && shortText(d.apellidos, 120)
+        && shortText(d.get('phone', ''), 20);
+    }
+
+    function validPurchase(d) {
+      return shortText(d.date, 10) && shortText(d.productName, 200)
+        && shortText(d.get('notes', ''), 2000)
+        && d.quantity is number && d.quantity > 0
+        && d.unitPrice is number && d.unitPrice >= 0
+        && d.totalPrice is number && d.totalPrice >= 0;
+    }
+
+    match /sales/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff() && validSale(request.resource.data);
+      allow update: if can('canEditSales', true) && validSale(request.resource.data);
+      allow delete: if can('canDeleteSales', false);
+    }
+
+    match /clientes/{id} {
+      allow read: if isStaff();
+      allow create, update: if isStaff() && validClient(request.resource.data);
+      allow delete: if can('canDeleteClients', false);
+    }
+
+    match /compras/{id} {
+      allow read: if isStaff();
+      allow create, update: if isStaff() && validPurchase(request.resource.data);
+      allow delete: if can('canDeletePurchases', false);
+    }
+
+    match /servicios/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff() && shortText(request.resource.data.name, 200)
+        && request.resource.data.priceBase is number;
+      allow update, delete: if isAdmin();
+    }
+
+    match /configuracion/{id} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    match /empleados/{employee} {
+      allow get: if isAdmin() || (email() != '' && email() == employee);
+      allow list, write: if isAdmin();
+    }
+
+    // Los permisos de Google Calendar (google_calendar_tokens) solo los toca el servidor.
+    // Todo lo que no aparece arriba queda denegado.
+  }
+}

@@ -1,69 +1,55 @@
-# React + TypeScript + Vite
+# Luna: Beauty Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Agenda, clientes, compras y caja del salón. Las citas se copian a Google Calendar para que avise a su hora.
 
-Currently, two official plugins are available:
+React + TypeScript + Vite en el navegador, Firebase (Auth y Firestore) para los datos y funciones de Vercel en `api/`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Desarrollo
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev          # solo la interfaz
+npm run dev:vercel   # interfaz y funciones de api/
+npm run lint
+npm run build        # comprueba tipos y compila
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Variables de entorno (Vercel)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Variable | Para qué |
+| --- | --- |
+| `FIREBASE_SERVICE_ACCOUNT` | JSON de la cuenta de servicio de Firebase, en una línea |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Credenciales OAuth de Google Calendar |
+| `GOOGLE_REDIRECT_URI` | `https://<dominio>/api/auth/callback`, igual que en Google Cloud |
+| `FRONTEND_SUCCESS_REDIRECT` | Adónde volver tras conectar el calendario. Por defecto, `/` |
+| `DNI_API_KEY` | Token de apiperu.dev |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Ninguna de estas claves debe llegar al repositorio, que es público.
+
+## Quién puede entrar
+
+- La administradora es el correo de `src/config/adminConfig.ts`. El mismo correo está en `firestore.rules` y `api/_lib/staff.ts`: si cambia, hay que cambiarlo en los tres.
+- El resto del equipo se agrega en **Ajustes › Equipo**. Cualquier otra cuenta ve un aviso y no puede leer nada.
+- Lo que puede hacer el equipo se decide en **Ajustes**. Las reglas de Firestore lo hacen cumplir en el servidor.
+
+Las reglas no se publican con Vercel. Después de cambiarlas:
+
+```bash
+npx firebase-tools deploy --only firestore:rules --project lorena-ventas
 ```
+
+## Estructura
+
+```
+api/            funciones de Vercel; _lib/ es código compartido, no se publica como función
+src/access/     sesión y permisos
+src/agenda/     citas
+src/clients/ src/purchases/ src/summary/ src/settings/
+src/data/       colecciones de Firestore en vivo
+src/components/ piezas comunes
+src/lib/        fechas, formato, avisos y llamadas a la API
+```
+
+La hora de las citas se guarda como hora local de Perú (`YYYY-MM-DDTHH:mm`), sin zona.
+
+`vercel.json` define las cabeceras de seguridad. Si se agrega un servicio externo, hay que permitir su dominio en `Content-Security-Policy`. Esa política bloquea los scripts en línea que usa Vite en desarrollo: si `npm run dev:vercel` muestra la página en blanco, es por eso.

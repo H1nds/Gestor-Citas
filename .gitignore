@@ -37,3 +37,9 @@ tokens.json
 
 # Contraseñas
 lorena-ventas-firebase-adminsdk-fbsvc-5c057fa95e.json
+*-firebase-adminsdk-*.json
+
+# Skills de Claude Code (124 MB, se instalan en cada equipo)
+.claude/skills/
+.claude/agents/
+*.tsbuildinfo
